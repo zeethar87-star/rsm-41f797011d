@@ -38,7 +38,7 @@
   function avatarNode(kid) {
     const s = document.createElement("span");
     const p = window.ROSE_PROFILE || {};
-    s.innerHTML = p.avatar && p.avatar !== "rose" ? p.avatar : SHY_ROSE;
+    if (p.avatar && p.avatar !== "rose") s.textContent = String(p.avatar).slice(0, 8); else s.innerHTML = SHY_ROSE;
     return s;
   }
   const MONSTER = { alive: ["👾", "🐙", "🦖", "👹"], zombie: "🧟", locked: "🪦" };

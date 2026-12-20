@@ -6,7 +6,7 @@
   const CLIENT_ID = "105556114275-ikt6flluaicu4qir0ui1kl80lopu1qei.apps.googleusercontent.com";
   const V = window.SITE_BUILD || "dev";
   const SCRIPTS = [
-    "data/rose-social.js", "data/rose-behavior.js", "data/episodes/rose-social.js", "data/voice-manifest.js",
+    "data/rose-social.js", "data/rose-social-exams.js", "data/rose-behavior.js", "data/rose-clinical.js", "data/episodes/rose-social.js", "data/voice-manifest.js",
     "js/engine.js", "js/episodes.js", "js/router.js", "js/retired-units.js", "js/version.js",
     "js/mechanics.js", "js/session.js", "js/sync.js", "js/insights.js", "js/progress-rings.js", "js/store.js", "js/app.js",
   ];
@@ -28,7 +28,7 @@
   const ROSE_SVG = document.getElementById("gate-rose-svg") ? document.getElementById("gate-rose-svg").innerHTML : "";
   const profKey = (sub) => "rose:profile:" + sub;
   function getProfile(sub) { try { return JSON.parse(localStorage.getItem(profKey(sub)) || "null"); } catch (e) { return null; } }
-  window.RoseAvatarHtml = (avatar) => (avatar && avatar !== "rose" ? '<span class="av-emoji">' + avatar + "</span>" : '<span class="av-rose">' + ROSE_SVG + "</span>");
+  window.RoseAvatarHtml = (avatar) => (avatar && avatar !== "rose" ? '<span class="av-emoji">' + String(avatar).slice(0, 8).replace(/[<>&"']/g, "") + "</span>" : '<span class="av-rose">' + ROSE_SVG + "</span>");
 
   // شاشة اختيار الاسم والشكل (أول دخول، أو من «حسابي»)
   function showSetup(user, existing, onDone) {
