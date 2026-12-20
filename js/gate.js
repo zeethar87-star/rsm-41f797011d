@@ -6,7 +6,7 @@
   const CLIENT_ID = "105556114275-ikt6flluaicu4qir0ui1kl80lopu1qei.apps.googleusercontent.com";
   const V = window.SITE_BUILD || "dev";
   const SCRIPTS = [
-    "data/rose-social.js", "data/rose-social-exams.js", "data/rose-behavior.js", "data/rose-clinical.js", "data/episodes/rose-social.js", "data/voice-manifest.js",
+    "data/rose-social.js", "data/rose-social-exams.js", "data/rose-behavior.js", "data/rose-problems.js", "data/rose-clinical.js", "data/episodes/rose-social.js", "data/voice-manifest.js",
     "js/engine.js", "js/episodes.js", "js/router.js", "js/retired-units.js", "js/version.js",
     "js/mechanics.js", "js/session.js", "js/sync.js", "js/insights.js", "js/progress-rings.js", "js/store.js", "js/app.js",
   ];
