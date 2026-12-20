@@ -251,7 +251,9 @@
 
   // زرار «رفع التقدّم الحالي» في أول الصفحة: يرفع اللي على الموبايل للسحابة ويدمجه، والبيت بيسحبه بعدها (الدمج مابيمسحش حاجة)
   function setModal(...nodes) { modalBody.replaceChildren(...nodes); if (!modal.open) modal.showModal(); }
-  function uploadCard() {
+  function uploadCard() { return null; // مش مستخدمة في موقع الدراسة ده
+  }
+  function uploadCard_unused() {
     if (!S || !(S.hasCloud() || S.noSync)) return null;
     return h("button", { class: "btn big", style: "width:100%;margin:0 0 8px", onclick: () => (S.hasCloud() ? doUpload() : askLink()) }, "⬆️ رفع التقدّم الحالي");
   }
@@ -514,7 +516,9 @@
   }
   // زرار 🎬 للعيال وخانة في إعدادات بابا بيغيّروا نفس المفتاح. المفتاح القديم "memes" متجاهَل عشان القفل القديم اللي كان لازق في إيدج مايرجعش
   const memesOff = () => { try { return localStorage.getItem("memesOffByParent") === "1"; } catch (e) { return false; } };
-  function memeButton() {
+  function memeButton() { return null; // مش مستخدمة في موقع الدراسة ده
+  }
+  function memeButton_unused() {
     const b = h("button", { class: "btn ghost small", "aria-label": "الميمز", title: "الميمز" }, memesOff() ? "🚫🎬" : "🎬");
     b.addEventListener("click", () => {
       try { localStorage.setItem("memesOffByParent", memesOff() ? "0" : "1"); } catch (e) { /* مش مهم */ }
@@ -698,7 +702,7 @@
         realOn ? h("button", { class: "btn btn-monster", onclick: () => realExam(kid, bankId, { mode: "monster", n: 100, minutes: 75, title: "👹 وحش الوحوش" }) },
           `👹 وحش الوحوش — أخطاءك القديمة بس${lastReal("monster") ? ` (آخر مرة ${lastReal("monster").score}/${lastReal("monster").total})` : ""}`) : null,
         h("button", { class: "btn ghost", onclick: () => ladder(kid, bankId) }, "🧗 اعرف مستواك"),
-        h("button", { class: "btn ghost", onclick: () => memeLibrary(kid, () => subjectMenu(kid, bankId)) }, "🎬 ميمزي"),
+        
         window.WordShow && window.WordShow.forBank(kid, bankId).length ? h("button", { class: "btn glow", onclick: () => wordsMenu(kid, bankId) },
           `🎬 كلمات بالصور${window.WordShow.dueWords(d, kid, bankId, today()).length ? ` (⏰ ${window.WordShow.dueWords(d, kid, bankId, today()).length})` : ""}`) : null,
         window.Gold && goldDefs(bankId).length ? h("button", { class: "btn glow", onclick: () => goldMenu(kid, bankId) },
@@ -2636,7 +2640,9 @@
   // الرقم لوحده (192.168.0.195:8800) الواتساب مابيعرضوش لينك حي، فبنعمل اسم زي المواقع: 192-168-0-195.nip.io
   // (خدمة DNS مجانية بترجّع نفس الرقم، من غير حساب). محتاجة نت للبحث عن الاسم بس، والرقم موجود تحته احتياطي.
   // العنوان بييجي من السيرفر نفسه (/api/health ← lan)، فبيتغيّر لوحده لو عنوان اللابتوب اتغيّر.
-  function shareCard() {
+  function shareCard() { return null; // مش مستخدمة في موقع الدراسة ده
+  }
+  function shareCard_unused() {
     const box = h("div", { class: "card share stack" }, h("div", { class: "muted" }, "🔗 بيجهّز رابط الموقع…"));
     const copy = (text, btn) => {
       const done = () => { const old = btn.textContent; btn.textContent = "✅ اتنسخ"; setTimeout(() => { btn.textContent = old; }, 1800); };
