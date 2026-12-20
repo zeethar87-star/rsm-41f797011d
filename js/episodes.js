@@ -5,7 +5,7 @@
   "use strict";
 
   const FX = ["zoom", "shake", "slide", "glitch", "pop", "spin", "flash", "tilt"];
-  const VOICES = { n: "شاكر", t: "سلمى", en: "Ana" };
+  const VOICES = { n: "الشرح", t: "الشرح", en: "Ana" };
 
   // الإيموجي الكبير: سطر واحد ومن الشمال لليمين (عشان «🚫👉 ✅👈» مايتقلبش)، وبيصغر لما يكتر
   function bigEmoji(h, text) {
