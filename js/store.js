@@ -80,30 +80,9 @@
     } catch (e) { return "dev"; }
   }
 
-  function readCloudConfig() {
-    try {
-      if (typeof location !== "undefined" && location.search) {
-        const sp = new URLSearchParams(location.search);
-        const cu = sp.get("cloud");
-        const ct = sp.get("token");
-        if (cu && ct) {
-          const cfg = { url: cu.trim(), token: ct.trim() };
-          localStorage.setItem("cloudConfig", JSON.stringify(cfg));
-          sp.delete("cloud"); sp.delete("token");
-          const clean = location.pathname + (sp.toString() ? "?" + sp.toString() : "") + location.hash;
-          if (typeof history !== "undefined" && history.replaceState) history.replaceState(null, "", clean);
-          return cfg;
-        }
-      }
-      if (root.CLOUD_CONFIG && root.CLOUD_CONFIG.url && root.CLOUD_CONFIG.token) return root.CLOUD_CONFIG;
-      const saved = localStorage.getItem("cloudConfig");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.url && parsed.token) return parsed;
-      }
-    } catch (e) { /* مش مهم */ }
-    return null;
-  }
+  // موقع ماستر دراسات نفسية للأطفال مالوش مزامنة سحابية، والتقدّم بيتحفظ على الجهاز بس.
+  // اتشال قبول رابط المزامنة من الـ URL (كان ثغرة تحويل بيانات لجهة غريبة).
+  function readCloudConfig() { return null; }
 
   let cloudCfg = readCloudConfig();
 
