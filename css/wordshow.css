@@ -1,0 +1,79 @@
+/* «🎬 كلمات بالصور» (js/wordshow.js): مشهد متحرك + حروف نيون بتنساب مع النطق. كل الأسماء بادئة بـ ws- */
+.ws{--neon:#35c8ff;--neon2:#7a5cff;--dim:#1b3a63;position:fixed;inset:0;z-index:50;background:#070b1f;color:#e8f6ff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px 16px;overflow:hidden;direction:ltr;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+.ws-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#7fb4d8;gap:8px}
+.ws-top button{font-size:14px;padding:6px 12px;min-width:0}
+.ws-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.ws-dots i{width:9px;height:9px;border-radius:50%;background:var(--dim);display:block}.ws-dots i.done{background:var(--neon);box-shadow:0 0 8px var(--neon)}.ws-dots i.now{background:#fff;box-shadow:0 0 10px #fff}
+.ws-stage{position:relative;width:100%;max-width:520px;flex:1;max-height:46dvh;border-radius:26px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--neon);box-shadow:0 0 22px #35c8ff66,inset 0 0 30px #35c8ff22;margin:8px 0}
+.ws-scene{position:absolute;inset:0}
+.ws-scene.sea{background:linear-gradient(#12356b 0 45%,#0c6fb3 45%)}
+.ws-scene.sand{background:linear-gradient(#ffb85a 0 50%,#e0a44a 50%)}
+.ws-scene.sky{background:linear-gradient(#3aa0ff,#a8dcff)}
+.ws-scene.rails{background:linear-gradient(#233 0 62%,#555 62%)}
+.ws-scene.road{background:linear-gradient(#5db6ff 0 55%,#3a3f4a 55%)}
+.ws-scene.night{background:radial-gradient(circle at 70% 25%,#2b2f6e,#070b24 70%)}
+.ws-scene.rainy{background:linear-gradient(#35405a,#222a3d)}
+.ws-scene.grass{background:linear-gradient(#8fd4ff 0 55%,#4caf50 55%)}
+.ws-scene.room{background:linear-gradient(#f3d9b1 0 70%,#a9784b 70%)}
+.ws-scene.snow{background:linear-gradient(#bfe3ff 0 60%,#f4fbff 60%)}
+.ws-wave{position:absolute;left:-10%;width:120%;height:30px;background:#ffffff33;border-radius:50%;animation:ws-wv 3s ease-in-out infinite}
+.ws-wave:nth-child(2){top:62%;animation-delay:-1s}.ws-wave:nth-child(3){top:76%;animation-delay:-2s}.ws-wave:nth-child(4){top:88%;animation-delay:-.5s}
+.ws-cloud{position:absolute;font-size:44px;animation:ws-cl 9s linear infinite;opacity:.9}
+.ws-sun{position:absolute;top:8%;right:10%;font-size:50px;animation:ws-spin 14s linear infinite}
+.ws-dash{position:absolute;bottom:14%;left:0;width:200%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 40px,transparent 40px 80px);animation:ws-dash 1s linear infinite}
+.ws-rain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 14px,#9fd4ff55 14px 16px);animation:ws-rain .5s linear infinite}
+.ws-hero{position:absolute;inset:0;cursor:pointer}
+.ws-hero.single{display:flex;align-items:center;justify-content:center;font-size:min(34vw,170px);line-height:1}
+.ws-hero.single span{display:inline-block;filter:drop-shadow(0 10px 8px #0006);transform-origin:50% 90%;animation:ws-dance 1s ease-in-out infinite}
+.ws-hero.go.single span{animation-duration:.55s}
+.ws-ac{position:absolute;line-height:1;filter:drop-shadow(0 6px 5px #0006)}
+.ws>*{max-width:100%}
+.ws-word{display:flex;gap:3px;justify-content:center;min-height:1.4em;font-weight:900;font-size:min(15vw,78px);letter-spacing:1px;flex-wrap:nowrap;white-space:nowrap}
+.ws-word span{display:inline-block;color:#1f4b7c;transition:color .12s,text-shadow .12s;transform-origin:50% 100%}
+.ws-word.lit span{color:var(--neon);text-shadow:0 0 6px var(--neon),0 0 18px var(--neon)}
+.ws-word span.on{color:#fff;text-shadow:0 0 6px #fff,0 0 14px var(--neon),0 0 34px var(--neon),0 0 60px var(--neon2);animation:ws-hop .35s ease-out}
+.ws-frame{border:3px solid var(--neon);border-radius:18px;padding:6px 22px 2px;box-shadow:0 0 14px var(--neon),inset 0 0 14px #35c8ff55}
+.ws-sent{text-align:center;font-size:clamp(16px,4.4vw,22px);min-height:3em;max-width:520px;color:#bfe6ff}
+.ws-sent b{color:#fff;text-shadow:0 0 10px var(--neon)}
+.ws-chip{display:inline-block;margin-top:4px;padding:3px 14px;border:2px solid var(--neon2);border-radius:999px;color:#d9ceff;font-weight:700;box-shadow:0 0 10px #7a5cff88}
+.ws-btns{display:flex;gap:12px;width:100%;max-width:520px;justify-content:center}
+.ws-btns button,.ws-big{font:inherit;font-weight:800;font-size:19px;color:#fff;background:linear-gradient(135deg,#1b8cff,#7a5cff);border:0;border-radius:16px;padding:13px 20px;box-shadow:0 0 18px #35c8ff77;cursor:pointer;min-width:110px}
+.ws-btns button.ghost{background:#0e2a52;box-shadow:inset 0 0 0 2px var(--neon)}
+.ws-choices{display:flex;gap:12px;justify-content:center;width:100%;max-width:520px}
+.ws-choice{flex:1;font-size:min(20vw,90px);padding:10px 4px;background:#0e2a52;border:3px solid var(--neon);border-radius:20px;box-shadow:0 0 14px #35c8ff55;line-height:1.1;text-align:center;cursor:pointer}
+.ws-choice.icon{font-size:min(11vw,46px)}
+.ws-choice.good{background:#0a5a3a;border-color:#4dffa6;box-shadow:0 0 26px #4dffa6}
+.ws-choice.bad{opacity:.3;transform:scale(.9)}
+.ws-conf{position:absolute;top:-20px;font-size:28px;animation:ws-fall 2.4s linear forwards;z-index:4}
+.ws .hide{display:none!important}
+@keyframes ws-wv{50%{transform:translateX(5%)}}
+@keyframes ws-cl{from{left:-15%}to{left:110%}}
+@keyframes ws-dash{to{transform:translateX(-80px)}}
+@keyframes ws-rain{to{background-position:-40px 60px}}
+@keyframes ws-dance{0%{transform:translateY(0) rotate(-6deg) scale(1,1)}25%{transform:translateY(-34px) rotate(0) scale(.95,1.08)}50%{transform:translateY(0) rotate(6deg) scale(1.08,.92)}75%{transform:translateY(-34px) rotate(0) scale(.95,1.08)}100%{transform:translateY(0) rotate(-6deg) scale(1,1)}}
+@keyframes ws-hop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-22px) scale(1.35)}100%{transform:translateY(0) scale(1)}}
+@keyframes ws-fall{to{transform:translateY(110dvh) rotate(360deg)}}
+@keyframes ws-swapL{0%,15%{transform:translate(0,0)}45%,60%{transform:translate(240%,-40px)}90%,100%{transform:translate(0,0)}}
+@keyframes ws-swapR{0%,15%{transform:translate(0,0)}45%,60%{transform:translate(-240%,-40px)}90%,100%{transform:translate(0,0)}}
+@keyframes ws-drop{0%{transform:translateY(0)}85%,100%{transform:translateY(150px)}}
+@keyframes ws-rise{0%{transform:translateY(0)}85%,100%{transform:translateY(-150px)}}
+@keyframes ws-pulse{50%{transform:scale(1.3);opacity:.7}}
+@keyframes ws-walk{from{transform:translateX(-30%)}to{transform:translateX(400%)}}
+@keyframes ws-big{50%{transform:scale(1.35) translateY(-8px)}}
+@keyframes ws-flip{0%,30%{transform:rotateY(0)}50%{transform:rotateY(180deg)}70%,100%{transform:rotateY(360deg)}}
+@keyframes ws-pop{0%,45%{transform:scale(0)}60%{transform:scale(1.3)}75%,100%{transform:scale(1)}}
+@keyframes ws-spin{to{transform:rotate(360deg)}}
+@keyframes ws-phase{0%{opacity:0;transform:scale(.7)}6%,20%{opacity:1;transform:scale(1)}26%,100%{opacity:0}}
+@keyframes ws-vanish{0%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
+@keyframes ws-wilt{50%{transform:rotate(18deg)}}
+@keyframes ws-drift{from{transform:translateX(-20%)}to{transform:translateX(400%)}}
+@keyframes ws-wag{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes ws-shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes ws-grow{0%{transform:scale(.4)}100%{transform:scale(1.3)}}
+@keyframes ws-shrink{0%{transform:scale(1.3)}100%{transform:scale(.4)}}
+@keyframes ws-fly{0%{transform:translate(-10%,40px)}50%{transform:translate(200%,-30px)}100%{transform:translate(400%,40px)}}
+@keyframes ws-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-60px)}}
+@keyframes ws-blink{50%{opacity:.1}}
+@keyframes ws-slide{from{transform:translateX(0)}to{transform:translateX(260%)}}
+
+/* اختيار صورة فيها أكتر من إيموجي (أسئلة الكلمات في الوحوش والامتحان) */
+.pic-emoji.multi{font-size:34px;white-space:nowrap}
