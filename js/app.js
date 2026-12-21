@@ -682,6 +682,10 @@
     const lastReal = (m) => (d.exams || []).filter((x) => x.bank === bankId && x.real === m).slice(-1)[0];
     const realOn = REAL_EXAM_BANKS.includes(bankId);
     const lastWeak = (d.exams || []).filter((x) => x.bank === bankId && x.weak).slice(-1)[0];
+    const SR = window.Siren, SK = SR ? SR.skillMap(bank, d) : {};
+    // سرينة الامتحان على قدّ الباقي: ماتعملش = متوسطة، وكل ما الدرجة بعيدة عن الكمال بتكبر، والكامل بيطفيها
+    const examW = (e, base) => (!e ? base : Math.ceil((1 - e.score / Math.max(1, e.total)) * 6));
+    const ex = (w, why) => (SR && w > 0 ? SR.badge(w, why) : null);
     const due = bank.skills.filter((s) => d.states[s.id] && E.isDue(d.states[s.id], today())).length;
     const units = [...new Set(bank.skills.map((s) => s.unit || ""))];
     const dir = bank.lang === "en" ? "ltr" : "rtl";
@@ -691,16 +695,16 @@
         h("span", { class: "stars" }, `⭐ ${bankStars(bank, d)}/${bank.skills.length * 3}`),
         h("span", { class: "coins" }, `🪙 ${d.coins}`), muteButton()),
       h("div", { class: "row", style: "justify-content:center" },
-        h("button", { class: "btn" + (due ? " glow" : " ghost"), onclick: () => play(kid, bankId) }, `👾 وحوش المراجعة${due ? ` (${due})` : ""}`),
-        h("button", { class: "btn ghost", onclick: () => exam(kid, bankId) }, `🏆 ${EXAM_NAME[bankId.split("-")[1]] || "الامتحان الكبير"}${last ? ` — آخر مرة ${last.score}/${last.total}` : ""}`),
+        h("button", { class: "btn" + (due ? " glow" : " ghost"), onclick: () => play(kid, bankId) }, `👾 وحوش المراجعة${due ? ` (${due})` : ""}`, ex(due, `${due} وحش مستحق مراجعة`)),
+        h("button", { class: "btn ghost", onclick: () => exam(kid, bankId) }, `🏆 ${EXAM_NAME[bankId.split("-")[1]] || "الامتحان الكبير"}${last ? ` — آخر مرة ${last.score}/${last.total}` : ""}`, ex(examW(last, 3), last ? "لسه مجبتش الدرجة الكاملة" : "لسه ماتعملش")),
         h("button", { class: "btn glow", onclick: () => exam(kid, bankId, { weak: true }) },
-          `🎯 امتحان نقاط الضعف${lastWeak ? ` — آخر مرة ${lastWeak.score}/${lastWeak.total}` : ""}`),
+          `🎯 امتحان نقاط الضعف${lastWeak ? ` — آخر مرة ${lastWeak.score}/${lastWeak.total}` : ""}`, ex(examW(lastWeak, 3), lastWeak ? "لسه مجبتش الدرجة الكاملة" : "لسه ماتعملش")),
         realOn ? h("button", { class: "btn btn-final", onclick: () => realExam(kid, bankId, { mode: "final", n: 40, minutes: 45, title: "🏁 امتحان آخر السنة" }) },
-          `🏁 امتحان آخر السنة (45 دقيقة)${lastReal("final") ? ` — آخر مرة ${lastReal("final").score}/${lastReal("final").total}` : ""}`) : null,
+          `🏁 امتحان آخر السنة (45 دقيقة)${lastReal("final") ? ` — آخر مرة ${lastReal("final").score}/${lastReal("final").total}` : ""}`, ex(examW(lastReal("final"), 3), "لسه مجبتش الدرجة الكاملة")) : null,
         realOn ? h("button", { class: "btn btn-timed", onclick: () => realExam(kid, bankId, { mode: "timed", n: 20, minutes: 10, title: "⏱️ امتحان على الوقت" }) },
-          `⏱️ امتحان على الوقت (10 دقايق)${lastReal("timed") ? ` — آخر مرة ${lastReal("timed").score}/${lastReal("timed").total}` : ""}`) : null,
+          `⏱️ امتحان على الوقت (10 دقايق)${lastReal("timed") ? ` — آخر مرة ${lastReal("timed").score}/${lastReal("timed").total}` : ""}`, ex(examW(lastReal("timed"), 3), "لسه مجبتش الدرجة الكاملة")) : null,
         realOn ? h("button", { class: "btn btn-monster", onclick: () => realExam(kid, bankId, { mode: "monster", n: 100, minutes: 75, title: "👹 وحش الوحوش" }) },
-          `👹 وحش الوحوش — أخطاءك القديمة بس${lastReal("monster") ? ` (آخر مرة ${lastReal("monster").score}/${lastReal("monster").total})` : ""}`) : null,
+          `👹 وحش الوحوش — أخطاءك القديمة بس${lastReal("monster") ? ` (آخر مرة ${lastReal("monster").score}/${lastReal("monster").total})` : ""}`, ex(examW(lastReal("monster"), 3), "لسه مجبتش الدرجة الكاملة")) : null,
         h("button", { class: "btn ghost", onclick: () => ladder(kid, bankId) }, "🧗 اعرف مستواك"),
         
         window.WordShow && window.WordShow.forBank(kid, bankId).length ? h("button", { class: "btn glow", onclick: () => wordsMenu(kid, bankId) },
@@ -722,17 +726,20 @@
         const film = ((window.MAPFILMS || {})[bankId] || []).find((f) => f.unit === u);
         const filmSeen = film && (d.episodes || {})[film.id];
         return h("div", { class: "card zone stack" },
-          h("h2", { dir }, `${ZONES[ui % ZONES.length]} ${u || bank.subject}`),
+          h("h2", { dir }, `${ZONES[ui % ZONES.length]} ${u || bank.subject}`, SR ? SR.badge(SR.sum(SK, skills.map((s) => s.id)).weight, SR.describeSum(SR.sum(SK, skills.map((s) => s.id)))) : null),
+          SR && SR.sum(SK, skills.map((s) => s.id)).weight ? h("div", { class: "siren-line muted", dir: "rtl" }, "🚨 فاضل في الوحدة: ", SR.describeSum(SR.sum(SK, skills.map((s) => s.id)))) : null,
           film ? h("button", { class: "btn episode-btn" + (filmSeen ? " ghost" : " glow"), onclick: () => mapFilm(kid, bankId, film) },
             `🗺️ فيلم الخريطة: ${film.title}${filmSeen ? " ✓" : ""}`) : null,
           ep ? h("button", { class: "btn episode-btn" + (watched ? " ghost" : " glow"), onclick: () => episode(kid, bankId, ep) },
             `🎬 حلقة الوحدة: ${ep.title}${watched ? " ✓" : ""}`) : null,
           h("div", { class: "path", dir }, skills.map((s, k) => h("button", { class: "level" + (stars[s.id] ? " done" : ""),
-            "aria-label": `${s.name}، ${stars[s.id] || 0} نجوم`, onclick: () => level(kid, bankId, s.id) },
+            "aria-label": `${s.name}، ${stars[s.id] || 0} نجوم${SK[s.id] && SK[s.id].weight ? "، " + SR.describe(SK[s.id]) : ""}`, onclick: () => level(kid, bankId, s.id) },
+            SR && SK[s.id] ? SR.badge(SK[s.id].weight, SR.describe(SK[s.id])) : null,
             h("span", { class: "level-num" }, k + 1), h("span", { class: "level-name", dir }, s.lesson && s.lesson.title ? s.lesson.title : s.name),
             h("span", { class: "stars" }, starText(stars[s.id] || 0)))),
             skills.length > 1 ? h("button", { class: "level boss" + (bosses[key] ? " won" : ""), "aria-label": `زعيم ${u || bank.subject}`,
               onclick: () => battle(kid, bankId, { unit: u }) },
+              SR && !bosses[key] ? SR.badge(3, "الزعيم لسه واقف") : null,
               h("span", { class: "level-num" }, bosses[key] ? "👑" : "🐉"), h("span", { class: "level-name" }, bosses[key] ? "اتهزم!" : "الزعيم")) : null));
       }));
   }
@@ -982,8 +989,10 @@
     );
   }
 
-  function level(kid, bankId, skillId) {
+  async function level(kid, bankId, skillId) {
     const bank = window.BANKS[bankId];
+    const dd = await kidData(kid);
+    const sbox = window.Siren ? window.Siren.lessonBox(window.Siren.skillMap(bank, dd)[skillId]) : null;
     const s = bank.skills.find((x) => x.id === skillId);
     const dir = bank.lang === "en" ? "ltr" : "rtl";
     if (!s.lesson) return battle(kid, bankId, { skill: skillId });
@@ -991,7 +1000,7 @@
     render(h("div", { class: "topbar" }, h("button", { class: "btn ghost small", onclick: () => subjectMenu(kid, bankId) }, "↩ الخريطة"),
         h("span", {}, `${bank.icon || "📘"} ${bank.subject}`), muteButton()),
       h("div", { class: "card stack lesson-card", dir },
-        h("h2", {}, "📖 ", s.lesson.title || s.name),
+        h("h2", {}, "📖 ", s.lesson.title || s.name), sbox,
         trLesson(s), h("ul", {}, s.lesson.points.map((p) => h("li", {}, p))),
         s.lesson.example ? h("div", { class: "feedback" }, "✏️ ", s.lesson.example) : null,
         h("div", { class: "row" },
@@ -1081,13 +1090,32 @@
     const back = () => subjectMenu(kid, bankId);
     if (!pool.length) return render(h("div", { class: "card stack" }, h("h2", {}, "المستوى ده مافيهوش أسئلة جاهزة لسه"), h("button", { class: "btn", onclick: back }, "رجوع")));
     const isBoss = !opts.skill;
-    const pick = adaptivePicker(pool, isBoss ? (kid === "rose" ? 6 : 8) : 5, d);
+    // سدّ ثغرة «اخرج وادخل تاني عشان تبدأ من الأول»: المحاولة المفتوحة بتتحفظ، ولما ترجع تكمّل نفس الأسئلة بالظبط
+    // (والإجابات اللي جاوبتها بتفضل محسوبة)، ومفيش بداية جديدة غير لما تخلّص المحاولة. الغلطة نفسها بتتسجّل فورًا في «قاتل الأخطاء».
+    const runKey = `${bankId}|${opts.skill || "boss:" + opts.unit}`;
+    const runsKey = "runs:" + kid;
+    const runs = (await S.get(runsKey, {})) || {};
+    const saveRun = () => S.set(runsKey, runs);
+    const byId = Object.fromEntries(pool.map((q) => [q.id, q]));
+    const size0 = isBoss ? 6 : 5;
+    let run = runs[runKey];
+    if (run && (!Array.isArray(run.ids) || !Array.isArray(run.res) || run.ids.length > size0 || run.ids.length < run.res.length || !run.ids.every((id) => byId[id]))) { delete runs[runKey]; run = null; }
+    const ids = run ? run.ids.slice() : [], res = run ? run.res.slice() : [];
+    const resumed = res.length > 0 || ids.length > 0;
+    const restPicker = adaptivePicker(pool.filter((q) => !ids.includes(q.id)), size0, d);
+    res.forEach((c) => restPicker.report(c));
+    const total = Math.min(size0, pool.length);
+    const base = ids.length; // عدد الأسئلة المحفوظة من المحاولة المفتوحة (ثابت)
+    const pick = { size: total, tier: () => restPicker.tier(), report: (c) => restPicker.report(c),
+      get: (i) => (i < base ? byId[ids[i]] : restPicker.get(i - base)) };
     const picked = { length: pick.size }; // الأسئلة بتتختار واحد واحد على حسب الإجابة اللي قبلها
     const dir = bank.lang === "en" ? "ltr" : "rtl";
     const face = isBoss ? "🐉" : MONSTER.alive[Math.floor(Math.random() * MONSTER.alive.length)];
-    let hp = picked.length;
+    let right = res.filter(Boolean).length;
+    let hp = picked.length - right;
     let combo = 0;
-    let right = 0;
+    for (let j = res.length - 1; j >= 0 && res[j]; j--) combo += 1;
+    let resumeNote = resumed;
     let sessionStart = Date.now();
     const rx = reactionSession(bankId, kid);
 
@@ -1101,7 +1129,11 @@
 
     function ask(i) {
       if (i >= picked.length) return finish();
-      const q = fewerChoices(kid, pick.get(i), d, pick.tier());
+      const q0 = pick.get(i);
+      ids[i] = q0.id; ids.length = i + 1; res.length = Math.min(res.length, i);
+      runs[runKey] = { ids: ids.slice(), res: res.slice(), t: Date.now() };
+      saveRun(); // السؤال المعروض متسجّل من أول ما يظهر، فالخروج مابيغيّرش اللي هيجي
+      const q = fewerChoices(kid, q0, d, pick.tier());
       const shownAt = Date.now();
       const bar = h("div", { class: "hp" }, h("div", { style: `width:${(hp / picked.length) * 100}%` }));
       const monster = h("div", { class: "monster" + (isBoss ? " boss-face" : "") }, face);
@@ -1112,6 +1144,7 @@
         done = true;
         const correct = E.checkAnswer(q, given);
         pick.report(correct);
+        res[i] = correct; runs[runKey] = { ids: ids.slice(), res: res.slice(), t: Date.now() }; saveRun();
         const first = !d.seen[q.id];
         d.seen[q.id] = (d.seen[q.id] || 0) + 1;
         const r = E.applyAnswer(d.states[q.skill] || E.newSkillState(q.skill),
@@ -1119,7 +1152,7 @@
         wordNote(d, q, correct);
         d.states[q.skill] = r.state;
         d.coins += r.coins;
-        // ms = وقت التفكير في السؤال (من ظهوره لحد الإجابة)، لتقرير بابا (tools/analyze_progress.js)
+        // ms = وقت التفكير في السؤال (من ظهوره لحد الإجابة)
         d.attempts.push({ t: Date.now(), day, q: q.id, v: q.version, bank: bankId, level: opts.skill || `boss:${opts.unit}`, given: String(given), correct, hinted: false, events: r.events, ms: Date.now() - shownAt });
         document.querySelectorAll(".choice, .tile").forEach((b) => { b.disabled = true; if (E.checkAnswer(q, b.dataset.value)) b.classList.add("right"); });
         if (el && el.classList) el.classList.add(correct ? "right" : "wrong");
@@ -1157,17 +1190,20 @@
           combo >= 2 ? h("span", { class: "combo" }, `🔥${combo}`) : null,
           h("span", { class: "coins" }, `🪙 ${d.coins}`), muteButton(), memeButton()),
         h("div", { class: "card stack" }, monster, bar,
+          resumeNote ? h("div", { class: "siren-box", role: "alert", style: "text-align:center" }, window.Siren ? window.Siren.badge(3, "كمّل من مكانك") : null, " كمّلنا من مكانك: نفس الأسئلة، والإجابات اللي جاوبتها محسوبة. مفيش بداية من الأول.") : null,
           q.instruction ? h("div", { class: "muted", style: "text-align:center" }, q.instruction) : null,
           q.picture ? h("div", { class: "picture", "aria-hidden": "true" }, q.picture) : null,
           q.swatch ? h("div", { class: "row", style: "justify-content:center" }, h("span", { class: "swatch big", style: `background:${q.swatch}` })) : null,
           trLine(q), h("div", { class: "prompt", dir: q.say ? "ltr" : dir }, q.prompt),
           answerArea(q, dir, go), feedback,
           q.say ? h("div", { class: "tools" }, h("button", { class: "btn small", onclick: () => sayWord(q) }, "🔊 اسمع تاني")) : null));
+      resumeNote = false;
       readLock(kid, q);
       if (q.say) setTimeout(() => sayWord(q), 250);
     }
 
     async function finish() {
+      delete runs[runKey]; await saveRun(); // المحاولة اتقفلت: اللي بعدها محاولة جديدة بجد
       const pct = right / picked.length;
       let title;
       let got = 0;
@@ -1191,6 +1227,7 @@
       render(h("div", { class: "card stack", style: "text-align:center" },
         starsEl, h("h2", {}, title), slot, h("p", {}, `${right} من ${picked.length} صح`),
         isBoss && got ? h("div", { class: "feedback good" }, "🤸 استراحة حركة لو حابب: 10 نطّات وارجع!") : null,
+        !isBoss && got < 3 ? h("div", { class: "siren-box", role: "alert" }, window.Siren ? window.Siren.badge(3 - got + 1, "الدرس لسه ماتقفلش") : null, ` فاضل ${3 - got === 1 ? "نجمة" : (3 - got) + " نجوم"} عشان الدرس يقفل. الأسئلة اللي غلطتي فيها اتسجّلت في «وحوش المراجعة».`) : null,
         h("div", { class: "row", style: "justify-content:center" },
           next && got ? h("button", { class: "btn big", onclick: () => level(kid, bankId, next.id) }, "▶ المستوى الجاي") : null,
           h("button", { class: "btn" + (next && got ? " ghost" : ""), onclick: () => battle(kid, bankId, opts) }, "🔁 العب تاني"),
@@ -1199,7 +1236,7 @@
       if (got) { if (!isBoss && !cheer(got === 3 ? "LEVEL_FULL" : "LEVEL")) sfx(got === 3 ? "win" : "star"); burst(isBoss ? "👑" : kid === "rose" ? "🦋" : "⭐", starsEl, 10); } else sfx("tap");
       showReaction(bossReaction, slot);
     }
-    ask(0);
+    ask(res.length);
   }
 
   // الشرح: لكل مهارة نقط قصيرة ومثال وصفحة الكتاب اللي جاي منها

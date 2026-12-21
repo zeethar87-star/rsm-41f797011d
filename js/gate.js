@@ -8,7 +8,7 @@
   const SCRIPTS = [
     "data/rose-social.js", "data/rose-social-exams.js", "data/rose-behavior.js", "data/rose-behavior-plus.js","data/rose-problems.js", "data/rose-problems-plus.js","data/rose-clinical.js", "data/rose-clinical-plus.js", "data/episodes/rose-social.js", "data/voice-manifest.js",
     "js/engine.js", "js/episodes.js", "js/router.js", "js/retired-units.js", "js/version.js",
-    "js/mechanics.js", "js/session.js", "js/sync.js", "js/insights.js", "js/progress-rings.js", "js/store.js", "js/app.js",
+    "js/mechanics.js", "js/session.js", "js/sync.js", "js/insights.js", "js/progress-rings.js", "js/store.js", "js/siren.js", "js/app.js",
   ];
   const USER_KEY = "rose:user";
 
