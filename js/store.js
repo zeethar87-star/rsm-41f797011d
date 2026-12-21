@@ -214,6 +214,7 @@
     try { netNote(ok); } catch (e) {}
     try {
       if (!document.body) return;
+      return; // موقع الدراسة ده من غير مزامنة: مفيش شارة «أوفلاين» تقلق حد
       if (badgeHideTimer) { clearTimeout(badgeHideTimer); badgeHideTimer = null; }
       if (ok) {
         try { localStorage.setItem("lastSyncAt", String(Date.now())); } catch (e) { /* مش مهم */ }
