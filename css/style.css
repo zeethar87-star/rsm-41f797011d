@@ -543,3 +543,16 @@ body.lang-en .tr-line, body.lang-en .tr-lesson { display: none; }
 .av-btn svg { width: 1.7rem; height: 1.7rem; display: block; margin: 0 auto; }
 .av-emoji { font-size: 1.7rem; }
 .block { display: block; text-align: right; }
+
+/* الشرح الكامل */
+.full-lesson { display: flex; flex-direction: column; gap: 14px; text-align: start; line-height: 1.9; }
+.full-sec { border-inline-start: 4px solid #ec4899; padding-inline-start: 12px; }
+.full-sec h3 { margin: 0 0 6px; }
+.full-sec p { margin: 0 0 8px; }
+.full-items { margin: 0; padding-inline-start: 22px; }
+.full-items li { margin-bottom: 6px; }
+.full-scroll { overflow-x: auto; }
+.full-table { border-collapse: collapse; width: 100%; font-size: .95em; }
+.full-table th, .full-table td { border: 1px solid #8884; padding: 6px 8px; vertical-align: top; }
+.full-ex { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #ec48991a; }
+.full-key { margin-top: 8px; font-weight: 700; }

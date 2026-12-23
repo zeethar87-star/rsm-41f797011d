@@ -319,7 +319,7 @@
       shareCard(),
       versionLine(),
       h("div", { class: "row", style: "justify-content:center" },
-        h("button", { class: "btn ghost", onclick: parentGate }, "📊 لوحتي"), h("button", { class: "btn ghost", onclick: () => window.RoseProfileEdit && window.RoseProfileEdit(() => home()) }, "👤 حسابي"), h("button", { class: "btn ghost", onclick: () => window.roseSignOut && window.roseSignOut() }, "↪ خروج"), muteButton(), memeButton()));
+        h("button", { class: "btn ghost", onclick: parentGate }, "📊 لوحتي"), window.RoseUpload && window.RoseUpload.ready() ? h("button", { class: "btn glow", onclick: () => window.RoseUpload.open() }, "⬆️ ارفعي تقدّمي") : null, h("button", { class: "btn ghost", onclick: () => window.RoseProfileEdit && window.RoseProfileEdit(() => home()) }, "👤 حسابي"), h("button", { class: "btn ghost", onclick: () => window.roseSignOut && window.roseSignOut() }, "↪ خروج"), muteButton(), memeButton()));
   }
 
   // ── الجيم: أصوات صغيرة متولّدة بالكود (من غير ملفات ولا نت) ──
@@ -1001,12 +1001,12 @@
         h("span", {}, `${bank.icon || "📘"} ${bank.subject}`), muteButton()),
       h("div", { class: "card stack lesson-card", dir },
         h("h2", {}, "📖 ", s.lesson.title || s.name), sbox,
-        trLesson(s), h("ul", {}, s.lesson.points.map((p) => h("li", {}, p))),
-        s.lesson.example ? h("div", { class: "feedback" }, "✏️ ", s.lesson.example) : null,
+        trLesson(s), window.Full && window.Full.has(skillId) ? window.Full.render(skillId) : h("ul", {}, s.lesson.points.map((p) => h("li", {}, p))),
+        s.lesson.example && !(window.Full && window.Full.has(skillId)) ? h("div", { class: "feedback" }, "✏️ ", s.lesson.example) : null,
         h("div", { class: "row" },
           s.lesson.page ? pageButton(bankId, s.lesson.pageBook || "sb", s.lesson.page, "صفحة الكتاب") : null,
           skillId.startsWith("m5-u4-") && window.LongDivisionMotion ? h("button", { class: "btn glow small", onclick: () => longDivisionPage(() => level(kid, bankId, skillId)) }, "🎬 شوف القسمة المطولة بالحركة") : null,
-          h("button", { class: "btn ghost small", onclick: () => speakText([s.lesson.title || s.name].concat(s.lesson.points).join(". "), bank.lang) }, "🔊 اسمع"))),
+          h("button", { class: "btn ghost small", onclick: () => speakText((window.Full && window.Full.speech(skillId)) || [s.lesson.title || s.name].concat(s.lesson.points).join(". "), bank.lang) }, "🔊 اسمع"))),
       h("div", { class: "row", style: "justify-content:center" },
         h("button", { class: "btn big", onclick: () => { sfx("tap"); battle(kid, bankId, { skill: skillId }); } }, "⚔️ ابدأ المستوى")));
   }
@@ -1250,12 +1250,12 @@
       units.map((u) => h("div", { class: "stack" }, u ? h("h2", { dir }, u) : null,
         bank.skills.filter((s) => s.lesson && (s.unit || "") === u).map((s) => h("details", { class: "card lesson", dir },
           h("summary", {}, s.lesson.title || s.name),
-          trLesson(s), h("ul", { dir }, s.lesson.points.map((p) => h("li", {}, p))),
-          s.lesson.example ? h("div", { class: "feedback", dir }, "✏️ ", s.lesson.example) : null,
+          trLesson(s), window.Full && window.Full.has(s.id) ? window.Full.render(s.id) : h("ul", { dir }, s.lesson.points.map((p) => h("li", {}, p))),
+          s.lesson.example && !(window.Full && window.Full.has(s.id)) ? h("div", { class: "feedback", dir }, "✏️ ", s.lesson.example) : null,
           h("div", { class: "row" },
             (window.DEEP || {})[s.id] ? h("button", { class: "btn small", onclick: () => deepLesson(kid, bankId, s, () => battle(kid, bankId, { skill: s.id }), () => lessons(kid, bankId)) }, "🎬 الشرح خطوة بخطوة") : null,
             s.lesson.page ? pageButton(bankId, s.lesson.pageBook || "sb", s.lesson.page, "صفحة الكتاب") : null,
-            h("button", { class: "btn ghost small", onclick: () => speakText([s.lesson.title || s.name].concat(s.lesson.points).join(". "), bank.lang) }, "🔊 اسمع"),
+            h("button", { class: "btn ghost small", onclick: () => speakText((window.Full && window.Full.speech(s.id)) || [s.lesson.title || s.name].concat(s.lesson.points).join(". "), bank.lang) }, "🔊 اسمع"),
             h("button", { class: "btn small", onclick: () => battle(kid, bankId, { skill: s.id }) }, "⚔️ العب المستوى ده")))))));
   }
 
