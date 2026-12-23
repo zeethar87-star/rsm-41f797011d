@@ -1,12 +1,12 @@
 // Service Worker لموقع ماستر دراسات نفسية للأطفال: يشتغل أوفلاين، ومايكسرش تسجيل الدخول بجوجل.
-const CACHE_NAME = "rsm-v13";
+const CACHE_NAME = "rsm-v14";
 const CORE_SHELL = [
   "./",
   "index.html",
-  "css/style.css?v=20261221-v13",
-  "js/awake.js?v=20261221-v13",
-  "js/keepawake.js?v=20261221-v13",
-  "js/gate.js?v=20261221-v13",
+  "css/style.css?v=20261221-v14",
+  "js/awake.js?v=20261221-v14",
+  "js/keepawake.js?v=20261221-v14",
+  "js/gate.js?v=20261221-v14",
 ];
 
 self.addEventListener("install", (event) => {
